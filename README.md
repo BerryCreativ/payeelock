@@ -65,6 +65,29 @@ Deploy (bring your own signer; no key is stored in this repo):
 forge script script/Deploy.s.sol --rpc-url aevum --broadcast --account <keystore-name>
 ```
 
+## Deployment on Aevum testnet
+
+| | |
+|---|---|
+| PayeeLock contract | [`0xd5d5DbeA2304853eFE8Ad53536ECB197A110834c`](https://explorer-test.qday.info/address/0xd5d5DbeA2304853eFE8Ad53536ECB197A110834c) (source code verified on the explorer, exact match) |
+| Deploy transaction | [`0x12befca0434ec675e55762c84ba86a844ab02758d5c1d6e0bbfd0993d409f470`](https://explorer-test.qday.info/tx/0x12befca0434ec675e55762c84ba86a844ab02758d5c1d6e0bbfd0993d409f470) (block 5,208,009) |
+| Deployed from | `0x96031f4cfd4F080d8f3f9a3463D0F90181d1a322` |
+| Payout change delay | 2 days (172,800 seconds) |
+| Source commit | `cc25a64` |
+
+Live demo on Aevum testnet (Dec 8, 2026). The supplier registered the payee `acme-supplies` with payout address `0x7C2b01Ea4296abB173c08A77F9A4718abeaf5dDC`. The customer `0x465d027262432755C8eDBf7a6fa71D5e3E045251` paid by signing EIP-3009 authorizations offline, and the supplier relayed them.
+
+| Step | Transaction | Result |
+|---|---|---|
+| Register payee `acme-supplies` | [`0x7bceca43550db6e0718663862fe295c317f61dd055adea23de34100c991b5e52`](https://explorer-test.qday.info/tx/0x7bceca43550db6e0718663862fe295c317f61dd055adea23de34100c991b5e52) | success |
+| Create invoice 1 (1 tUSD8) | [`0x212fe1a6f5f287d6743860ed7cc364b14c0f79e19fc470cf1cdec5863404e8e2`](https://explorer-test.qday.info/tx/0x212fe1a6f5f287d6743860ed7cc364b14c0f79e19fc470cf1cdec5863404e8e2) | success |
+| Gasless payment of invoice 1 to the confirmed payout address | [`0xb69a2b84770e5ce9862178be92e14c67c42cba087ecb7b0f84d096a0f838b90d`](https://explorer-test.qday.info/tx/0xb69a2b84770e5ce9862178be92e14c67c42cba087ecb7b0f84d096a0f838b90d) | success, 1 tUSD8 to the payout address |
+| Propose a new payout address `0x1154aE6F36D0A8a7EeA6D1F068532f499225Dd41` | [`0x540b065ef9afd372878ced0eee55e691b50135c33deb21f45414f0c4922af323`](https://explorer-test.qday.info/tx/0x540b065ef9afd372878ced0eee55e691b50135c33deb21f45414f0c4922af323) | success, change effective after 2 days |
+| Create invoice 2 (1 tUSD8) | [`0xac310c4f3e3cf04bea2b32751b4bf27e2625bd1db9359fbd4eb6475a7169b01c`](https://explorer-test.qday.info/tx/0xac310c4f3e3cf04bea2b32751b4bf27e2625bd1db9359fbd4eb6475a7169b01c) | success |
+| Gasless payment of invoice 2 aimed at the new address | [`0x2288827ee3ceca77c36f727eb3370655604d54b99a717358dded757de343de71`](https://explorer-test.qday.info/tx/0x2288827ee3ceca77c36f727eb3370655604d54b99a717358dded757de343de71) | reverted with `PayoutMismatch`, no money moved |
+| Gasless payment of invoice 2 to the confirmed payout address | [`0x325e6a326b5152f8b146e0b0a0986fdfbbd76f1284cc8fa80e77478bd47cd3b5`](https://explorer-test.qday.info/tx/0x325e6a326b5152f8b146e0b0a0986fdfbbd76f1284cc8fa80e77478bd47cd3b5) | success, 1 tUSD8 to the payout address |
+| Supplier cancels the payout change | [`0x4e2e5b503142e35a3128952f9f79d2395f8c65c6eb53887a3eafe0266fdfc58c`](https://explorer-test.qday.info/tx/0x4e2e5b503142e35a3128952f9f79d2395f8c65c6eb53887a3eafe0266fdfc58c) | success |
+
 ## Tests
 
 18 unit tests (including a fuzz test on partial payments) and 2 fork tests against the live tUSD8 contract cover: registration, full and partial payments, overpayment, wrong payer, payout mismatch, owner-only actions, the time lock (pay during a pending change, early activation, cancel, re-propose), re-confirmation after a change, gasless payments, a relayer trying to swap the payout address, salt reuse, and late-payment flags.
