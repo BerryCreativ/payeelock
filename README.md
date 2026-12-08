@@ -4,7 +4,7 @@ Invoice payments in tUSD8 on QDay Aevum testnet, with confirmation of payee and 
 
 ## The problem
 
-Invoice redirection fraud is one of the most common ways businesses lose money. Someone gets into a supplier's email or account and tells customers that the payment details have changed. The next invoices are paid to the attacker. With stablecoin payments the loss is final, because a transfer cannot be recalled.
+Invoice redirection fraud costs businesses money. Someone gets into a supplier's email or account and tells customers that the payment details have changed. The next invoices are paid to the attacker. With stablecoin payments the loss is final, because a transfer cannot be recalled.
 
 ## How PayeeLock works
 
@@ -56,6 +56,8 @@ forge script script/Demo.s.sol --fork-url aevum           # walk-through of a re
 ```
 
 The demo registers a supplier, opens an invoice, simulates a payout change pushed through a compromised account, shows that paying the new address fails during the delay, pays the confirmed address, and cancels the change.
+
+Delay at deploy time: `script/Deploy.s.sol` reads the `CHANGE_DELAY` environment variable, in seconds, and uses 2 days (172,800 seconds) if it is not set. Once the contract is deployed the delay cannot be changed.
 
 Deploy (bring your own signer; no key is stored in this repo):
 
